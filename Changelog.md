@@ -2,6 +2,8 @@
 
 ## Upcoming Changes
 
+## Version 0.4.2
+
 Fix `--version` on case where `git describe ...` fails.
 
 ## Version 0.4.1
