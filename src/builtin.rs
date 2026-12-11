@@ -28,7 +28,7 @@ impl BattInfo {
 
     pub fn update(&mut self, object: &mut SwaybarObject) -> Result<(), Error> {
         if self.acpi_error {
-            return Err(Error::Generic("battinfo: in error state".into()));
+            return Err(Error::from("battinfo: in error state"));
         }
         let output_string: String;
         let output_percentage: u8;
@@ -60,7 +60,7 @@ impl BattInfo {
 
     fn get_acpi_string(&mut self) -> Result<(String, u8), Error> {
         if self.acpi_error {
-            return Err(Error::Generic("battinfo: acpi_error is true".into()));
+            return Err(Error::from("battinfo: acpi_error is true"));
         }
         let mut cmd_builder = Command::new("acpi");
         cmd_builder.arg("-b");
@@ -76,19 +76,19 @@ impl BattInfo {
         let regex_captures_result = self.regex.captures(&last_line);
         if regex_captures_result.is_none() {
             self.acpi_error = true;
-            return Err(Error::Generic("battinfo: regex captured nothing".into()));
+            return Err(Error::from("battinfo: regex captured nothing"));
         }
         let regex_captures = regex_captures_result.unwrap();
         let full_result = regex_captures.get(0);
         if full_result.is_none() {
             self.acpi_error = true;
-            return Err(Error::Generic("battinfo: no full regex capture".into()));
+            return Err(Error::from("battinfo: no full regex capture"));
         }
         let full_string = full_result.unwrap().as_str().to_owned();
         let percentage_result = regex_captures.get(1);
         if percentage_result.is_none() {
             self.acpi_error = true;
-            return Err(Error::Generic("battinfo: no regex capture 1".into()));
+            return Err(Error::from("battinfo: no regex capture 1"));
         }
         let percentage: u8 = percentage_result.unwrap().as_str().parse::<u8>()?;
 

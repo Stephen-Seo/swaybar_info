@@ -1,6 +1,7 @@
 #[derive(Debug)]
 pub enum Error {
     Generic(String),
+    GenericSStr(&'static str),
     Regex(regex::Error),
     ParseInt(std::num::ParseIntError),
     IO(std::io::Error),
@@ -11,6 +12,12 @@ pub enum Error {
 impl From<String> for Error {
     fn from(string: String) -> Self {
         Error::Generic(string)
+    }
+}
+
+impl From<&'static str> for Error {
+    fn from(string: &'static str) -> Self {
+        Error::GenericSStr(string)
     }
 }
 
@@ -48,6 +55,7 @@ impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Error::Generic(s) => f.write_str(s),
+            Error::GenericSStr(s) => f.write_str(s),
             Error::Regex(e) => e.fmt(f),
             Error::ParseInt(e) => e.fmt(f),
             Error::IO(e) => e.fmt(f),
@@ -61,6 +69,7 @@ impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Error::Generic(_) => None,
+            Error::GenericSStr(_) => None,
             Error::Regex(e) => e.source(),
             Error::ParseInt(e) => e.source(),
             Error::IO(e) => e.source(),
