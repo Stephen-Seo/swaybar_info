@@ -4,6 +4,8 @@
 
 Minor internal refactorings related to Error handling.
 
+`cargo update` to update Rust dependencies.
+
 ## Version 0.4.2
 
 Fix `--version` on case where `git describe ...` fails.
