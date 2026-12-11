@@ -2,6 +2,8 @@
 
 ## Upcoming Changes
 
+Minor internal refactorings related to Error handling.
+
 ## Version 0.4.2
 
 Fix `--version` on case where `git describe ...` fails.
