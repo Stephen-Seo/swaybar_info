@@ -2,6 +2,8 @@
 
 ## Upcoming Changes
 
+## Version 0.4.3
+
 Minor internal refactorings related to Error handling.
 
 `cargo update` to update Rust dependencies.
