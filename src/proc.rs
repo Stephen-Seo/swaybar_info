@@ -408,16 +408,10 @@ pub fn get_meminfo() -> Result<String, Error> {
     let mut available: u32 = 0;
     for line in meminfo_string.lines() {
         if line.starts_with("MemTotal:") {
-            let line_parts = line
-                .split_whitespace()
-                .map(|s| s.to_owned())
-                .collect::<Vec<String>>();
+            let line_parts = line.split_whitespace().collect::<Vec<&str>>();
             total = line_parts[1].parse()?;
         } else if line.starts_with("MemAvailable:") {
-            let line_parts = line
-                .split_whitespace()
-                .map(|s| s.to_owned())
-                .collect::<Vec<String>>();
+            let line_parts = line.split_whitespace().collect::<Vec<&str>>();
             available = line_parts[1].parse()?;
         }
     }
