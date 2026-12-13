@@ -2,6 +2,9 @@
 
 ## Upcoming Changes
 
+Minor internal refactorings related to string parsing (during memory
+information handling).
+
 ## Version 0.4.3
 
 Minor internal refactorings related to Error handling.
