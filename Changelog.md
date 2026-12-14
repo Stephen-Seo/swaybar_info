@@ -5,6 +5,11 @@
 Minor internal refactorings related to string parsing (during memory
 information handling).
 
+Refactor handling args/regex to `--regex-cmd=...` and error message related to
+this option.
+
+Refactor printing to standard-error for error/informative messages.
+
 ## Version 0.4.3
 
 Minor internal refactorings related to Error handling.
