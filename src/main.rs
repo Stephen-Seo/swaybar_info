@@ -56,7 +56,7 @@ fn main() -> Result<(), Error> {
         let cmd: &str = split_strs.next().expect("Should have cmd in option");
         let mut args: Vec<&str> = split_strs.collect();
         if args.is_empty() {
-            panic!("Missing regex for --regex-cmd=<cmd>,<args...>,<regex>");
+            panic!("Missing regex for --regex-cmd=<cmd>[SPLIT]<args...>[SPLIT]<regex>");
         }
 
         let regex_str: &str = args[args.len() - 1];
