@@ -76,13 +76,7 @@ impl<'a> NetInfo<'a> {
             if graph_size > 0 {
                 s.graph = s.graph.repeat(graph_size);
             } else {
-                let mut stderr_handle = std::io::stderr().lock();
-                stderr_handle
-                    .write_all(
-                        "WARNING: Invalid graph_size value passed to NetInfo, ignoring...\n"
-                            .as_bytes(),
-                    )
-                    .ok();
+                eprintln!("WARNING: Invalid graph_size value passed to NetInfo, ignoring...");
                 s.graph = s.graph.repeat(10);
             }
         } else {
