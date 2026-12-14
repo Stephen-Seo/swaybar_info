@@ -11,7 +11,6 @@ use time::format_description::{OwnedFormatItem, parse_strftime_owned};
 
 use std::ffi::c_int;
 use std::fmt::Write as FMTWrite;
-use std::io::{self, Write};
 use std::sync::RwLock;
 use std::sync::atomic::AtomicBool;
 use std::thread::{self, Thread};
@@ -54,18 +53,9 @@ fn main() -> Result<(), Error> {
     for regex_cmd in &args_result.regex_cmds {
         let mut split_strs = regex_cmd.split_terminator("[SPLIT]");
         let cmd: &str = split_strs.next().expect("Should have cmd in option");
-        let mut args: Vec<&str> = Vec::new();
-        let mut next: Option<&str>;
-        loop {
-            next = split_strs.next();
-            if let Some(str) = next {
-                args.push(str);
-            } else {
-                break;
-            }
-        }
+        let mut args: Vec<&str> = split_strs.collect();
         if args.is_empty() {
-            panic!("Missing regex for --regex-cmd=<cmd>,<args...>,<regex>");
+            panic!("Missing regex for --regex-cmd=<cmd>[SPLIT]<args...>[SPLIT]<regex>");
         }
 
         let regex_str: &str = args[args.len() - 1];
@@ -89,18 +79,10 @@ fn main() -> Result<(), Error> {
                 if size > 0 {
                     net_graph_size = Some(size);
                 } else {
-                    let mut stderr_handle = io::stderr().lock();
-                    stderr_handle.write_all(
-                        "WARNING: Invalid value passed to --netgraph_size=..., ignoring...\n"
-                            .as_bytes(),
-                    )?;
+                    eprintln!("WARNING: Invalid value passed to --netgraph_size=..., ignoring...");
                 }
             } else {
-                let mut stderr_handle = io::stderr().lock();
-                stderr_handle.write_all(
-                    "WARNING: Invalid value passed to --netgraph_size=..., ignoring...\n"
-                        .as_bytes(),
-                )?;
+                eprintln!("WARNING: Invalid value passed to --netgraph_size=..., ignoring...");
             }
         }
         for net_dev in &args_result.net_devices {
@@ -123,10 +105,7 @@ fn main() -> Result<(), Error> {
         if let Ok(width) = width_result {
             net_width = Some(width);
         } else {
-            let mut stderr_handle = io::stderr().lock();
-            stderr_handle.write_all(
-                "WARNING: Invalid value passed to --netdev_width=..., ignoring...\n".as_bytes(),
-            )?;
+            eprintln!("WARNING: Invalid value passed to --netdev_width=..., ignoring...");
         }
     }
     if args_result.map.contains_key("netgraph") {
@@ -137,11 +116,7 @@ fn main() -> Result<(), Error> {
             if let Ok(graph_max) = graph_max_result {
                 net_graph_max = Some(graph_max);
             } else {
-                let mut stderr_handle = io::stderr().lock();
-                stderr_handle.write_all(
-                    "WARNING: Invalid value passed to --netgraph_max_bytes=..., ignoring...\n"
-                        .as_bytes(),
-                )?;
+                eprintln!("WARNING: Invalid value passed to --netgraph_max_bytes=..., ignoring...");
             }
         }
     }
@@ -154,19 +129,13 @@ fn main() -> Result<(), Error> {
             if seconds_value > 0 {
                 interval = Duration::from_secs(seconds_value as u64);
             } else {
-                let mut stderr_handle = io::stderr().lock();
-                stderr_handle.write_all(
-                    format!(
-                        "WARNING: Invalid --interval-sec=\"{}\", defaulting to 5!\n",
-                        seconds_value
-                    )
-                    .as_bytes(),
-                )?;
+                eprintln!(
+                    "WARNING: Invalid --interval-sec=\"{}\", defaulting to 5!",
+                    seconds_value
+                );
             }
         } else {
-            let mut stderr_handle = io::stderr().lock();
-            stderr_handle
-                .write_all(b"WARNING: Failed to parse --interval-sec=?, defaulting to 5!\n")?;
+            eprintln!("WARNING: Failed to parse --interval-sec=?, defaulting to 5!");
         }
     }
 
@@ -404,8 +373,7 @@ fn main() -> Result<(), Error> {
         // network traffic
         if let Some(net) = net_obj.as_mut() {
             if let Err(e) = handle_net(is_empty, net, &mut array) {
-                let mut stderr_handle = io::stderr().lock();
-                stderr_handle.write_all(format!("{}\n", e).as_bytes())?;
+                eprintln!("{}", e);
                 net_obj = None;
                 set_net_error(is_empty, &mut array, &net_graph_max);
             } else if net.get_fresh() {
@@ -419,8 +387,7 @@ fn main() -> Result<(), Error> {
         {
             let meminfo_result = proc::get_meminfo();
             let meminfo_string: String = if let Err(e) = meminfo_result {
-                let mut stderr_handle = io::stderr().lock();
-                stderr_handle.write_all(format!("{}\n", e).as_bytes())?;
+                eprintln!("{}", e);
                 String::from("MEMINFO ERROR")
             } else {
                 meminfo_result.unwrap()
@@ -451,8 +418,7 @@ fn main() -> Result<(), Error> {
                         cmd_obj.update_as_generic(cmd_struct.matched, cmd_struct.color);
                     }
                 } else if let Err(e) = cmd_result {
-                    let mut stderr_handle = io::stderr().lock();
-                    stderr_handle.write_all(format!("{}\n", e).as_bytes())?;
+                    eprintln!("{}", e);
                     if is_empty {
                         let cmd_obj = SwaybarObject::from_error_string(
                             format!("regex_cmd_{}", idx),
@@ -477,8 +443,7 @@ fn main() -> Result<(), Error> {
                     new_object.update_as_error("BATTINFO ERROR".to_owned());
                     array.push_object(new_object);
                     batt_info_error = true;
-                    let mut stderr_handle = io::stderr().lock();
-                    stderr_handle.write_all(format!("{}\n", e).as_bytes())?;
+                    eprintln!("{}", e);
                 } else {
                     array.push_object(new_object);
                 }
@@ -489,8 +454,7 @@ fn main() -> Result<(), Error> {
                 if let Err(e) = result {
                     obj.update_as_error("BATTINFO ERROR".to_owned());
                     batt_info_error = true;
-                    let mut stderr_handle = io::stderr().lock();
-                    stderr_handle.write_all(format!("{}\n", e).as_bytes())?;
+                    eprintln!("{}", e);
                 }
             }
         }
@@ -499,8 +463,7 @@ fn main() -> Result<(), Error> {
         {
             let loadavg_result = proc::get_loadavg();
             let loadavg_string: String = if let Err(e) = loadavg_result {
-                let mut stderr_handle = io::stderr().lock();
-                stderr_handle.write_all(format!("{}\n", e).as_bytes())?;
+                eprintln!("{}", e);
                 String::from("LOADAVG ERROR")
             } else {
                 loadavg_result.unwrap()

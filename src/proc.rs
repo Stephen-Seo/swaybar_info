@@ -3,7 +3,6 @@ use crate::error::Error;
 
 use std::fmt::Write as FMTWrite;
 use std::fs::File;
-use std::io::Write as IOWrite;
 use std::io::prelude::*;
 
 const MAX_NET_FRESH_COUNT: u32 = 2;
@@ -76,13 +75,7 @@ impl<'a> NetInfo<'a> {
             if graph_size > 0 {
                 s.graph = s.graph.repeat(graph_size);
             } else {
-                let mut stderr_handle = std::io::stderr().lock();
-                stderr_handle
-                    .write_all(
-                        "WARNING: Invalid graph_size value passed to NetInfo, ignoring...\n"
-                            .as_bytes(),
-                    )
-                    .ok();
+                eprintln!("WARNING: Invalid graph_size value passed to NetInfo, ignoring...");
                 s.graph = s.graph.repeat(10);
             }
         } else {
@@ -408,16 +401,10 @@ pub fn get_meminfo() -> Result<String, Error> {
     let mut available: u32 = 0;
     for line in meminfo_string.lines() {
         if line.starts_with("MemTotal:") {
-            let line_parts = line
-                .split_whitespace()
-                .map(|s| s.to_owned())
-                .collect::<Vec<String>>();
+            let line_parts = line.split_whitespace().collect::<Vec<&str>>();
             total = line_parts[1].parse()?;
         } else if line.starts_with("MemAvailable:") {
-            let line_parts = line
-                .split_whitespace()
-                .map(|s| s.to_owned())
-                .collect::<Vec<String>>();
+            let line_parts = line.split_whitespace().collect::<Vec<&str>>();
             available = line_parts[1].parse()?;
         }
     }
