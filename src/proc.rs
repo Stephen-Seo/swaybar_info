@@ -397,7 +397,8 @@ pub fn get_meminfo() -> Result<String, Error> {
     let mut total: u32 = 0;
     let mut available: u32 = 0;
     for line in meminfo.lines() {
-        let line = line?;
+        let line = line
+            .map_err(|e| Error::from(format!("Failed to fetch line from /proc/meminfo: {}", e)))?;
         if line.starts_with("MemTotal:") {
             let line_parts = line.split_whitespace().collect::<Vec<&str>>();
             total = line_parts[1].parse()?;
@@ -454,7 +455,7 @@ pub fn get_loadavg() -> Result<String, Error> {
         .lines()
         .next()
         .ok_or(Error::from("/proc/loadavg is empty!"))?
-        .map_err(|e| Error::from(format!("Failed to parse /proc/loadavg: {}", e)))?;
+        .map_err(|e| Error::from(format!("Failed to fetch line from /proc/loadavg: {}", e)))?;
 
     let loadavg_parts: Vec<&str> = first_line.split_whitespace().collect();
     if loadavg_parts.len() < 3 {
