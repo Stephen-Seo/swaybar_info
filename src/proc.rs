@@ -458,7 +458,7 @@ pub fn get_loadavg() -> Result<String, Error> {
 
     let loadavg_parts: Vec<&str> = first_line.split_whitespace().collect();
     if loadavg_parts.len() < 3 {
-        return Err("loadavg: failed to parse".to_owned().into());
+        return Err(Error::from("loadavg: failed to parse"));
     }
 
     Ok(format!(
