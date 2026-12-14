@@ -401,10 +401,20 @@ pub fn get_meminfo() -> Result<String, Error> {
             .map_err(|e| Error::from(format!("Failed to fetch line from /proc/meminfo: {}", e)))?;
         if line.starts_with("MemTotal:") {
             let line_parts = line.split_whitespace().collect::<Vec<&str>>();
-            total = line_parts[1].parse()?;
+            total = line_parts[1].parse().map_err(|e| {
+                Error::from(format!(
+                    "Failed to parse \"MemTotal\" line from /proc/meminfo: {}",
+                    e
+                ))
+            })?;
         } else if line.starts_with("MemAvailable:") {
             let line_parts = line.split_whitespace().collect::<Vec<&str>>();
-            available = line_parts[1].parse()?;
+            available = line_parts[1].parse().map_err(|e| {
+                Error::from(format!(
+                    "Failed to parse \"MemAvailable\" line from /proc/meminfo: {}",
+                    e
+                ))
+            })?;
         }
     }
 
