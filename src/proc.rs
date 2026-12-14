@@ -3,7 +3,6 @@ use crate::error::Error;
 
 use std::fmt::Write as FMTWrite;
 use std::fs::File;
-use std::io::Write as IOWrite;
 use std::io::prelude::*;
 
 const MAX_NET_FRESH_COUNT: u32 = 2;

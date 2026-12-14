@@ -11,7 +11,6 @@ use time::format_description::{OwnedFormatItem, parse_strftime_owned};
 
 use std::ffi::c_int;
 use std::fmt::Write as FMTWrite;
-use std::io::{self, Write};
 use std::sync::RwLock;
 use std::sync::atomic::AtomicBool;
 use std::thread::{self, Thread};

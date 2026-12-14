@@ -1,6 +1,4 @@
 use std::collections::{HashMap, HashSet};
-use std::io;
-use std::io::Write;
 
 #[derive(Clone)]
 pub struct Args {
