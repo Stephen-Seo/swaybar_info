@@ -3,7 +3,7 @@ use crate::error::Error;
 
 use std::fmt::Write as FMTWrite;
 use std::fs::File;
-use std::io::prelude::*;
+use std::io::{BufReader, prelude::*};
 
 const MAX_NET_FRESH_COUNT: u32 = 2;
 
@@ -390,22 +390,31 @@ impl<'a> NetInfo<'a> {
 }
 
 pub fn get_meminfo() -> Result<String, Error> {
-    let mut meminfo_string = String::new();
-    {
-        let mut meminfo: File = File::open("/proc/meminfo")?;
-        meminfo.read_to_string(&mut meminfo_string)?;
-    }
+    let meminfo = File::open("/proc/meminfo")?;
+    let meminfo = BufReader::new(meminfo);
 
     let mut is_total_mega = false;
     let mut total: u32 = 0;
     let mut available: u32 = 0;
-    for line in meminfo_string.lines() {
+    for line in meminfo.lines() {
+        let line = line
+            .map_err(|e| Error::from(format!("Failed to fetch line from /proc/meminfo: {}", e)))?;
         if line.starts_with("MemTotal:") {
             let line_parts = line.split_whitespace().collect::<Vec<&str>>();
-            total = line_parts[1].parse()?;
+            total = line_parts[1].parse().map_err(|e| {
+                Error::from(format!(
+                    "Failed to parse \"MemTotal\" line from /proc/meminfo: {}",
+                    e
+                ))
+            })?;
         } else if line.starts_with("MemAvailable:") {
             let line_parts = line.split_whitespace().collect::<Vec<&str>>();
-            available = line_parts[1].parse()?;
+            available = line_parts[1].parse().map_err(|e| {
+                Error::from(format!(
+                    "Failed to parse \"MemAvailable\" line from /proc/meminfo: {}",
+                    e
+                ))
+            })?;
         }
     }
 
@@ -449,15 +458,18 @@ pub fn get_meminfo() -> Result<String, Error> {
 }
 
 pub fn get_loadavg() -> Result<String, Error> {
-    let mut loadavg_string = String::new();
-    {
-        let mut loadavg_file: File = File::open("/proc/loadavg")?;
-        loadavg_file.read_to_string(&mut loadavg_string)?;
-    }
+    let loadavg = File::open("/proc/loadavg")?;
+    let loadavg = BufReader::new(loadavg);
 
-    let loadavg_parts: Vec<&str> = loadavg_string.split_whitespace().collect();
+    let first_line = loadavg
+        .lines()
+        .next()
+        .ok_or(Error::from("/proc/loadavg is empty!"))?
+        .map_err(|e| Error::from(format!("Failed to fetch line from /proc/loadavg: {}", e)))?;
+
+    let loadavg_parts: Vec<&str> = first_line.split_whitespace().collect();
     if loadavg_parts.len() < 3 {
-        return Err("loadavg: failed to parse".to_owned().into());
+        return Err(Error::from("loadavg: failed to parse"));
     }
 
     Ok(format!(

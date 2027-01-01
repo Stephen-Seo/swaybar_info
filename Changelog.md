@@ -2,6 +2,10 @@
 
 ## Upcoming Changes
 
+Refactorings in src/proc.rs .
+
+`cargo update` to update Rust dependencies.
+
 ## Version 0.4.4
 
 Minor internal refactorings related to string parsing (during memory
