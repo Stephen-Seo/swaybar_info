@@ -2,6 +2,8 @@
 
 ## Upcoming Changes
 
+## Version 0.4.5
+
 Refactorings in src/proc.rs .
 
 `cargo update` to update Rust dependencies.
